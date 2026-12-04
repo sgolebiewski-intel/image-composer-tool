@@ -134,23 +134,30 @@ All commands are executed using `chroot` to the image root filesystem. This mean
 - Commands run as if the target system is the root filesystem
 - All paths are relative to the image being built
 - Standard system tools and shell are available
-- Network access is available (if needed for downloads)
+- Network access is available (if needed for downloads), through the build
+  host's network and its `http_proxy`/`https_proxy`/`no_proxy` environment, not
+  the `systemConfig.proxy` settings, which are written into the image after the
+  commands run
 
 ### Execution Order
 
 The build process follows this sequence:
 
 1. **Package Installation**: All packages listed in `packages` are installed
-2. **Custom Configurations**: Commands in `configurations` without a `stage` (the default stage) are executed sequentially
-3. **Bootloader and initramfs**: ICT installs the bootloader and builds the initramfs
-4. **Post-Bootloader Configurations**: Commands marked `stage: post-bootloader` are executed sequentially
-5. **Sealing**: the SBOM, read-only root, disk encryption, UKI and image signing
+2. **Files, users, and provisioning settings**: `additionalFiles` are copied,
+   `users` are created, and the `provisioning`, `cloudInit`, and `aptPolicy`
+   sections are applied, so a command can still adjust their result
+3. **Custom Configurations**: Commands in `configurations` without a `stage` (the default stage) are executed sequentially
+4. **Bootloader and initramfs**: ICT installs the bootloader and builds the initramfs
+5. **Post-Bootloader Configurations**: Commands marked `stage: post-bootloader` are executed sequentially
+6. **Proxy**: The `systemConfig.proxy` settings are written into the image
+7. **Sealing**: the SBOM, read-only root, disk encryption, UKI and image signing
 
 ### Stages
 
-By default a command runs in step 2, before the bootloader and initramfs exist. Some installers
+By default a command runs in step 3, before the bootloader and initramfs exist. Some installers
 expect a complete, bootable system: they rebuild the initramfs, read the boot partition or
-regenerate the GRUB configuration. Mark such a command `stage: post-bootloader` to run it in step 4:
+regenerate the GRUB configuration. Mark such a command `stage: post-bootloader` to run it in step 5:
 
 ```yaml
 systemConfig:
@@ -160,7 +167,7 @@ systemConfig:
       stage: post-bootloader        # runs after the bootloader and initramfs are built
 ```
 
-Step 4 is the last point at which the image's content can change. Everything in step 5 records or
+Step 5 is the last point at which a command can change the image's content. Step 7 records or
 locks in what is on the image, so a command that ran after it would be missing from the SBOM or
 would invalidate the signature, the read-only root or the encryption.
 
@@ -170,7 +177,7 @@ Things to know:
   `configurations` entry, is rejected when the template is loaded.
 - Commands of one stage run in the order they are listed.
 - The stage is not supported with the `systemd-boot` bootloader (UKI): ICT builds the initramfs and
-  copies the EFI bootloader only in step 5, so the artifacts a post-bootloader command would read do
+  copies the EFI bootloader only in step 7, so the artifacts a post-bootloader command would read do
   not exist yet. A template that combines them is rejected before the build starts.
 - The stage is not supported in rootfs and initrd builds, which install no bootloader. A template
   that uses it there is rejected before the build starts.
@@ -183,6 +190,11 @@ Things to know:
 - The proxy settings for the deployed system are written after the post-bootloader commands, so they
   never apply to commands that run during the build.
 
+Commands from every layer of an `extends` chain run in chain order, parent
+first. Overlay builds (`baseline.mode: overlay`) also run `configurations`,
+after the overlay packages are installed, followed by the proxy settings.
+To run a script on the deployed system at boot instead of at build time, use
+[`systemConfig.provisioning`](../architecture/image-composer-tool-templates.md#systemconfigprovisioning).
 
 ## Best Practices
 
