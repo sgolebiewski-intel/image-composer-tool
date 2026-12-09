@@ -32,8 +32,8 @@
    - **Basic tab**: pick a Use Case, SKU, Platform, and Operating System, all
      required, to build a curated template (a Kernel choice appears only when
      the template list offers kernel variants). Use cases include
-     **Platform Enablement Upstream BKC** (the EdgePack SKUs in item 6),
-     **Platform Enablement - BKC** (the Nova Lake **BKC** SKU in item 7), and
+     **Platform Enablement** (the EdgePack SKUs in item 6 and the Nova Lake
+     **Upstream BKC** SKU in item 7), and
      **Fed Aero**, which offers the two
      generic host-OS blueprints on Ubuntu 24.04 for Intel® Core™ Ultra Series 3
      (formerly codenamed as Panther Lake). Choices
@@ -67,36 +67,38 @@
        each repository answers, and the list says when some repositories
        could not be reached. Package indexes are cached, and every
        repository's index starts downloading when the step opens.
-     - Browse one repository at a time, picked from the **Repository**
-       dropdown, which groups repositories under *Always on* and *Optional*.
-       The base repository, and any repository the matched template draws an
-       Edge Pack package from, are always on. An optional repository comes
-       into use when you add a package from it and is released when its last
-       package is removed; ✓ marks and an *N of M repositories in use* count
-       show which are in use. Only repositories in use are read at build time.
-     - Each package is listed once, with a **Latest** chip and a chip for
-       every version it is available at, newest first by the target's version
-       rules. **Latest** adds the package unpinned, and the row shows the
+     - Browse one repository at a time, picked from the **Choose repository**
+       dropdown, which groups repositories under *Currently in template* and
+       *Available (not in template)*. Every repository the matched template
+       already draws a package from is locked on, not only Edge Pack sources.
+       An optional repository comes into use when you add a package from it
+       and is released when its last package is removed; ✓ marks and an *N of
+       M repositories in use* count show which are in use. Only repositories
+       in use are read at build time.
+     - Each package is listed once, with a checkbox plus a chip for every
+       version it is available at, newest first by the target's version
+       rules. The checkbox adds the package unpinned, and the row shows the
        version it currently resolves to across the repositories in use; a
-       version chip pins that version. A package the matched template already
-       installs is marked **Already in template**, with its version, and a chip
-       picked for it overrides the template's entry.
+       version chip pins that version, and clicking the pinned chip again
+       unpins it. A package the matched template already installs is marked
+       **Already in template**, with its version, and a chip picked for it
+       overrides the template's entry.
      - **Show only selected (N selected)** lists what is picked from the
        browsed repository, plus what the matched template installs from it.
-       **Select all on this page** adds every package shown, and **Show
-       frequently used** narrows a repository with a curated list to its
-       common packages.
-     - **Update to latest version** pins every package you are adding, from
-       any repository and whether on **Latest** or an older version, to the
-       newest version the repositories in use offer, so the template records
-       that exact version. Packages already in the template are not changed.
-       Nothing changes if a repository cannot be read, and the step says
-       which one to retry for.
-     - The **Selected** panel has two sections: **You are adding**, for the
-       packages added or changed in this tab, and **Already in template**,
-       for the matched template's own packages, each grouped by the
-       repository it resolves from. **Resolve** fetches the version an
-       unpinned template package currently resolves to.
+       **Select all on this page** adds every package shown; the browser
+       lists the repository's full catalog.
+     - **Update to latest version** pins packages selected from the browsed
+       repository to its newest versions. It also creates overrides for
+       unpinned template packages and template pins that repository publishes
+       at an older version. Template pins it does not publish are left alone.
+       If the browsed repository cannot be read, nothing changes and the step
+       says to retry.
+     - The **Selected** panel lists what you added or changed in this tab,
+       under **You are adding**, grouped by the repository it resolves from.
+       Tick **Show only selected** in the Repositories tab to also see the
+       matched template's own packages from the repository you are browsing.
+       **Resolve** fetches the version an unpinned template package currently
+       resolves to.
      - Each catalog repository carries the signing key the shipped templates
        use for it, so an Advanced build verifies it as a hand-written template
        would. Package search accepts a repository's `Release` only when it is
@@ -346,7 +348,7 @@
      repository (`packages.mozilla.org`), pinned at priority 1001 for the
      `firefox` package only; Ubuntu's own `firefox` package installs nothing
      in an image build.
-   - In the Web UI Basic tab, the **Platform Enablement Upstream BKC** use case offers
+   - In the Web UI Basic tab, the **Platform Enablement** use case offers
      **EdgePack Minimal Desktop** and **EdgePack Minimal Server** on Ubuntu
      24.04 and 26.04, and **EdgePack Standard Base Only (Demo)** on Ubuntu
      24.04, all for Panther Lake and Wildcat Lake. They
@@ -366,8 +368,8 @@
      `image-templates/ubuntu26/ubuntu26-x86_64-nvl-bkc-overlay-raw.yml` is an
      overlay template that layers onto an installed Ubuntu 26.04 RAW image and
      adds a single package; the full BKC template replaces it under the same
-     name where it is deployed. It backs the Web UI's **BKC** SKU under the
-     **Platform Enablement - BKC** use case, on **NVL (Nova Lake)** with
+     name where it is deployed. It backs the Web UI's **Upstream BKC** SKU
+     under the **Platform Enablement** use case, on **NVL (Nova Lake)** with
      Ubuntu 26.04.
    - `debian13-x86_64-bb-dracut-raw.yml` now boots a GNOME-on-Xorg desktop
      with a GDM login, with a dconf setting that works around a Mutter
