@@ -80,8 +80,9 @@
        rules. The checkbox adds the package unpinned, and the row shows the
        version it currently resolves to across the repositories in use; a
        version chip pins that version, and clicking the pinned chip again
-       unpins it. A package the matched template already installs is marked
-       **Already in template**, with its version, and a chip picked for it
+       unpins it. A package the matched template already installs shows
+       checked, with a checkbox that cannot be cleared, and is tagged
+       **Pinned** or **Unpinned** with its version; a chip picked for it
        overrides the template's entry.
      - **Show only selected (N selected)** lists what is picked from the
        browsed repository, plus what the matched template installs from it.
